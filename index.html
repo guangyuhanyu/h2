@@ -199,6 +199,7 @@ const AUDIO_ENC = [{"href": "https://drive.google.com/drive/folders/12BtcmHRBwKc
 const CATEGORIES = [
   {id:'baihoc',  label:'Bài học',            sub:'Bài giảng 15 bài HSK2',            ico:'课', color:'#2F6B60'},
   {id:'luyentap',label:'Luyện tập',          sub:'Luyện 4 kỹ năng · ôn tập tổng hợp', ico:'练', color:'#4E8A7E'},
+  {id:'chuhan',  label:'Nhận diện chữ Hán',  sub:'Nhìn chữ – đọc đúng – hiểu nghĩa',  ico:'字', color:'#5B7896'},
   {id:'tracuu',  label:'Tra cứu',            sub:'Từ vựng & ngữ pháp Bài 1–15',       ico:'查', color:'#3F6E86'},
   {id:'filenghe',label:'Audio sách bài tập', sub:'Luyện nghe theo từng bài',          ico:'听', color:'#6B7F4E'},
   {id:'thithu',  label:'Thi thử',            sub:'Đề thi thử HSK2 3.0',               ico:'考', color:'#B0281E'},
@@ -208,6 +209,7 @@ const PRACTICE = "Nghe chọn hình · Nghe hiểu · Đọc hiểu · Xếp câ
 const LESSONS = [
   ...TITLES.map((t,i)=>({n:i+1,hanzi:t,titleVi:`Bài ${i+1}`,category:'baihoc',desc:'Từ vựng · Hán tự · Ngữ pháp · Bài khóa · Tổng kết',href:`bai-giang-bai${i+1}.html`})),
   ...TITLES.map((t,i)=>({n:i+1,hanzi:t,titleVi:`Bài ${i+1}`,category:'luyentap',group:'Luyện tập từng bài',desc:PRACTICE,href:`on-tap-tu-vung-bai${i+1}.html`})),
+  ...TITLES.map((t,i)=>({n:i+1,hanzi:t,titleVi:`Bài ${i+1}`,category:'chuhan',desc:'Bộ thủ · Ghép bộ tạo chữ · Chữ dễ nhầm · Nghe – chọn chữ · Đọc câu không pinyin',href:`HSK2-Bai${i+1}-nhan-dien-chu-han.html`})),
   {n:null,hanzi:'综合复习 1–5',titleVi:'Ôn tập tổng hợp Bài 1–5',category:'luyentap',group:'Ôn tập tổng hợp',desc:'30 câu · Từ vựng · Nghe · Ngữ pháp · Đọc · Viết · Nói',href:'on-tap-tong-hop-1-5.html'},
   {n:null,hanzi:'综合复习 6–10',titleVi:'Ôn tập tổng hợp Bài 6–10',category:'luyentap',group:'Ôn tập tổng hợp',desc:'30 câu · Từ vựng · Nghe · Ngữ pháp · Đọc · Viết · Nói',href:'on-tap-tong-hop-6-10.html'},
   {n:null,hanzi:'综合复习 11–15',titleVi:'Ôn tập tổng hợp Bài 11–15',category:'luyentap',group:'Ôn tập tổng hợp',desc:'30 câu · Từ vựng · Nghe · Ngữ pháp · Đọc · Viết · Nói',href:'on-tap-tong-hop-11-15.html'},
@@ -221,7 +223,7 @@ const LESSONS = [
 ];
 LESSONS.filter(l=>l.category==='filenghe').forEach((l,i)=>{const a=AUDIO_ENC[i];if(!a)return;if(a.href){l.href=a.href}else{l.href='';l.enc=a.enc;l.unit=a.unit}});
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-const UNIT_OF=l=>{if(l.unit)return l.unit;if((l.category==='baihoc'||l.category==='luyentap')&&l.n>1)return 'L'+l.n;if(l.category==='tracuu')return 'TC';
+const UNIT_OF=l=>{if(l.unit)return l.unit;if((l.category==='baihoc'||l.category==='luyentap'||l.category==='chuhan')&&l.n>1)return 'L'+l.n;if(l.category==='tracuu')return 'TC';
   const m={'on-tap-tong-hop-1-5.html':'T1_5','on-tap-tong-hop-6-10.html':'T6_10','on-tap-tong-hop-11-15.html':'T11_15','on-tap-tong-hop-1-15.html':'EXAM','thi-thu-hsk2-mau.html':'EXAM','thi-thu-hsk2-de1.html':'EXAM','thi-thu-hsk2-de2.html':'EXAM'};return m[l.href]||null};
 async function unlockLinks(){for(const l of LESSONS){if(!l.enc)continue;if(GY.key(l.unit)){if(!l.href){try{l.href=await GY.decrypt(l.unit,l.enc)}catch(e){}}}else l.href=''}}
 function renderMember(){
@@ -269,6 +271,7 @@ function renderResults(){
 function renderAll(){renderSidebar();renderHead();renderResults();app.classList.toggle('view-list',state.view==='list')}
 $('#backBtn').addEventListener('click',()=>{state.view='menu';app.classList.remove('view-list');scrollTo({top:0})});
 $('#searchInput').addEventListener('input',e=>{state.search=e.target.value;renderResults()});
+if(location.hash==='#chu'){state.category='chuhan';state.view='list'}
 renderMember();renderAll();
 const syncNow=async()=>{if(GY.rawSession()){await GY.refresh(false);}await unlockLinks();renderMember();renderAll()};
 syncNow();
