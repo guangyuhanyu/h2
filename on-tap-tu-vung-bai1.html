@@ -704,7 +704,7 @@ T.rec=(it,q)=>{
       <audio class="rplay hidden" controls></audio>
       <button class="rskip" type="button">Không ghi âm được? Bỏ qua</button></div>`;
   const btn=$(".recbtn",q),lab=$("span",btn),tm=$(".rtime",q),au=$(".rplay",q),skip=$(".rskip",q);
-  const R={label:it.label,blob:null,mime:"",skipped:false,url:""};REC.list.push(R);
+  const R={label:it.label,blob:null,mime:"",skipped:false,url:"",q:recCau(it)};REC.list.push(R);
   let mr=null,chunks=[],t0=0,timer=null;
   const stop=()=>{if(mr&&mr.state==="recording")mr.stop()};
   btn.addEventListener("click",async()=>{
@@ -754,6 +754,9 @@ function recFallback(){
 /* ===================== Xem lại câu sai + giải thích ===================== */
 const pyOf=h=>{const w=WORDS_.find(x=>x.han===h);if(w)return plainPy(w.py);return (typeof PYMAP!=="undefined"&&PYMAP[h])||""};
 const viOf=h=>{const w=WORDS_.find(x=>x.han===h);return w?w.vi:""};
+const sachCau=t=>String(t||"").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/\s+/g," ").replace(/:/g,"：").replace(/\|/g,"/").replace(/[“”"]/g,"'").trim();
+function cauHoi(v){let q=sachCau(v.q);const s=sachCau(v.say);if(s&&!q.includes(s)&&s!==sachCau(v.ans))q+=(q?" · ":"")+"Nghe："+s;return q?" ‖ "+q:""}
+function recCau(it){const a=sachCau(it.ask).replace(/[：:]\s*$/,""),c=sachCau(it.ctx||it.say||"");return [it.label,a+(c?"："+c:"")].filter(Boolean).join(" ‖ ")}
 const strip=s=>String(s||"").replace(/<[^>]+>/g,"");
 function reviewOf(x,r,sec){
   const it=x.it,got=String(r.got||"—");let q="",ans="",why=it.why||"",say=it.say||"";
@@ -853,7 +856,7 @@ $("#submitBtn").addEventListener("click",()=>{
   const detail=[];S.parts=[];S.rv=[];
   S.sections.forEach(s=>{let ok=0,n=0;s.items.forEach(x=>{const r=x.grade();if(x.noScore)return;n++;max++;
     if(r.ok){ok++;total++}else{(x.it.rel||[]).forEach(id=>wrong.add(id));if(r.typed)typed.push(r.typed);
-      const ans=x.it.show||(x.it.tokens?x.it.tokens.join(""):x.it.ans)||x.it.say||"";S.rv.push(reviewOf(x,r,s.sec.short));detail.push(`${s.sec.short} câu ${x.no||"?"}: chọn “${r.got||"—"}” · đúng: “${String(ans).replace(/<[^>]+>/g,"")}”`)}});
+      const ans=x.it.show||(x.it.tokens?x.it.tokens.join(""):x.it.ans)||x.it.say||"";const rv=reviewOf(x,r,s.sec.short);S.rv.push(rv);detail.push(`${s.sec.short} câu ${x.no||"?"}${cauHoi(rv)}: chọn “${r.got||"—"}” · đúng: “${String(ans).replace(/<[^>]+>/g,"")}”`)}});
     if(n){parts.push(`<span>${s.sec.short} ${ok}/${n}</span>`);S.parts.push(`${s.sec.short} ${ok}/${n}`)}});
   S.detail=detail;
   $$(".tok,.hint,.opt,.et,select,.recbtn,.rskip").forEach(b=>b.disabled=true);
@@ -884,7 +887,7 @@ async function sendResult(){
   const done=t=>{el.textContent=t;el.classList.remove("pend")};
   /* 1) Gửi vào Google Sheet của Thầy (cùng Apps Script nhận ghi âm) */
   try{
-    const res=await fetch(REC_UPLOAD_URL,{method:"POST",body:JSON.stringify({type:"result",name:S.name,lesson:L.lessonStr,score:scoreText,parts:S.parts,hints:`${S.hints}/${MAX_HINTS}`,wrong:wrongText,recs:REC.list.map(R=>R.url||(R.blob?"(chưa gửi được, học viên gửi Zalo)":"(không ghi âm)"))})});
+    const res=await fetch(REC_UPLOAD_URL,{method:"POST",body:JSON.stringify({type:"result",name:S.name,lesson:L.lessonStr,score:scoreText,parts:S.parts,hints:`${S.hints}/${MAX_HINTS}`,wrong:wrongText,recQ:REC.list.map(R=>R.q||R.label||""),recs:REC.list.map(R=>R.url||(R.blob?"(chưa gửi được, học viên gửi Zalo)":"(không ghi âm)"))})});
     const j=await res.json();if(j.ok){done("✅ Đã lưu bài làm vào Sheet của Thầy Vy");return}
   }catch(e){}
   /* 2) Dự phòng: gửi qua Google Form cũ */
