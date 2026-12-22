@@ -220,11 +220,12 @@ const LESSONS = [
   {n:null,hanzi:'HSK（二级）样卷',titleVi:'Thi thử HSK2 3.0 · Đề mẫu',category:'thithu',desc:'60 câu (Nghe 25 · Đọc 25 · Viết 10, khoảng 55 phút) · Audio tự phát · Chấm điểm 300 · Xem lại câu sai, nghe lại từng câu',href:'thi-thu-hsk2-mau.html'},
   {n:null,hanzi:'全真模拟试卷（一）',titleVi:'Thi thử HSK2 3.0 · Đề 1',category:'thithu',desc:'60 câu (Nghe 25 · Đọc 25 · Viết 10, khoảng 55 phút) · Audio tự phát · Chấm điểm 300 · Xem lại câu sai, nghe lại từng câu',href:'thi-thu-hsk2-de1.html'},
   {n:null,hanzi:'全真模拟试卷（二）',titleVi:'Thi thử HSK2 3.0 · Đề 2',category:'thithu',desc:'60 câu (Nghe 25 · Đọc 25 · Viết 10, khoảng 55 phút) · Audio tự phát · Chấm điểm 300 · Xem lại câu sai, nghe lại từng câu',href:'thi-thu-hsk2-de2.html'},
+  {n:null,hanzi:'口语考试 · HSKK 初级',titleVi:'Luyện thi nói HSKK sơ cấp · Đề 2',category:'thithu',desc:'27 câu (Nghe nhắc lại 15 · Nghe trả lời 10 · Trả lời câu hỏi 2) · 7 phút chuẩn bị · Tự ghi âm câu trả lời, nghe lại và xem đáp án mẫu · Có chế độ ôn từng câu',href:'hskk-so-cap-de2.html'},
 ];
 LESSONS.filter(l=>l.category==='filenghe').forEach((l,i)=>{const a=AUDIO_ENC[i];if(!a)return;if(a.href){l.href=a.href}else{l.href='';l.enc=a.enc;l.unit=a.unit}});
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const UNIT_OF=l=>{if(l.unit)return l.unit;if((l.category==='baihoc'||l.category==='luyentap'||l.category==='chuhan')&&l.n>1)return 'L'+l.n;if(l.category==='tracuu')return 'TC';
-  const m={'on-tap-tong-hop-1-5.html':'T1_5','on-tap-tong-hop-6-10.html':'T6_10','on-tap-tong-hop-11-15.html':'T11_15','on-tap-tong-hop-1-15.html':'EXAM','thi-thu-hsk2-mau.html':'EXAM','thi-thu-hsk2-de1.html':'EXAM','thi-thu-hsk2-de2.html':'EXAM'};return m[l.href]||null};
+  const m={'on-tap-tong-hop-1-5.html':'T1_5','on-tap-tong-hop-6-10.html':'T6_10','on-tap-tong-hop-11-15.html':'T11_15','on-tap-tong-hop-1-15.html':'EXAM','thi-thu-hsk2-mau.html':'EXAM','thi-thu-hsk2-de1.html':'EXAM','thi-thu-hsk2-de2.html':'EXAM','hskk-so-cap-de2.html':'EXAM'};return m[l.href]||null};
 async function unlockLinks(){for(const l of LESSONS){if(!l.enc)continue;if(GY.key(l.unit)){if(!l.href){try{l.href=await GY.decrypt(l.unit,l.enc)}catch(e){}}}else l.href=''}}
 function renderMember(){
   const s=GY.session(),raw=GY.rawSession(),el=document.querySelector('#member');
